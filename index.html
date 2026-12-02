@@ -297,6 +297,33 @@
   .badge-combo { background: var(--taitung-blue-light); color: var(--taitung-blue); }
   .badge-dup { background: #EDE9FE; color: #5B21B6; }
   .badge-warn { background: var(--amber-bg); color: var(--amber); }
+  .item-card.is-edited {
+    border-color: #16A34A;
+    box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.15);
+  }
+  .badge-saved {
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #86EFAC;
+    font-weight: 700;
+  }
+  .badge-pending {
+    background: #F1F5F9;
+    color: #64748B;
+    border: 1px solid #CBD5E1;
+  }
+  .btn-edited-on {
+    background: #16A34A;
+    color: #fff;
+  }
+  .btn-edited-on:hover { background: #15803D; }
+  .btn-edited-off {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1px solid #CBD5E1;
+  }
+  .btn-edited-off:hover { background: #E2E8F0; }
+
 
   /* Combo & Choice Section */
   .combo-box {
@@ -692,7 +719,7 @@
       <div class="stat-sub" id="statAvgDiff">-</div>
     </div>
     <div class="stat-card">
-      <div class="stat-label">已調價 / 含擇一設定</div>
+      <div class="stat-label">已改過（已暫存） / 已調價</div>
       <div class="stat-val" id="statChanged">-</div>
       <div class="stat-sub" id="statChoicesCount">-</div>
     </div>
@@ -739,6 +766,14 @@
       <label class="checkbox-label">
         <input type="checkbox" id="onlyChanged" onchange="renderList()">
         僅顯示已調價
+      </label>
+      <label class="checkbox-label" style="color:#15803D; font-weight:600;">
+        <input type="checkbox" id="onlyEdited" onchange="if(this.checked){document.getElementById('onlyUnedited').checked=false;} renderList();">
+        僅顯示已改過（已暫存）
+      </label>
+      <label class="checkbox-label" style="color:#B45309; font-weight:600;">
+        <input type="checkbox" id="onlyUnedited" onchange="if(this.checked){document.getElementById('onlyEdited').checked=false;} renderList();">
+        僅顯示還沒改
       </label>
       <label class="checkbox-label">
         <input type="checkbox" id="onlyWarnings" onchange="renderList()">
@@ -840,6 +875,34 @@ function saveData() {
   safeLocalSet(STORAGE_KEY, JSON.stringify(items));
 }
 
+function getTimeLabel() {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
+function markItemEdited(item) {
+  if (!item) return;
+  item.edited = true;
+  item.editedAt = getTimeLabel();
+}
+
+function toggleEditedFlag(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  if (item.edited) {
+    item.edited = false;
+    item.editedAt = "";
+    showToast(`已取消「${item.name}」的已改過標記`);
+  } else {
+    markItemEdited(item);
+    showToast(`已標記「${item.name}」為已改過並暫時存檔`);
+  }
+  saveData();
+  renderList();
+}
+
 function showToast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg;
@@ -910,6 +973,8 @@ function getFilteredItems() {
   const onlyInc = document.getElementById("onlyIncluded").checked;
   const onlyCombos = document.getElementById("onlyCombos").checked;
   const onlyChg = document.getElementById("onlyChanged").checked;
+  const onlyEdited = document.getElementById("onlyEdited").checked;
+  const onlyUnedited = document.getElementById("onlyUnedited").checked;
   const onlyWarn = document.getElementById("onlyWarnings").checked;
   const dupCounts = getDuplicateNames();
 
@@ -918,6 +983,8 @@ function getFilteredItems() {
     if (onlyInc && !item.include) return false;
     if (onlyCombos && !item.isCombo) return false;
     if (onlyChg && Number(item.newPrice) === Number(item.oldPrice)) return false;
+    if (onlyEdited && !item.edited) return false;
+    if (onlyUnedited && item.edited) return false;
     if (onlyWarn) {
       const clean = item.name.replace("（重複項）", "").trim();
       const isDup = dupCounts[clean] > 1;
@@ -941,6 +1008,7 @@ function getFilteredItems() {
 function updateStats(filtered) {
   const inc = filtered.filter(i => i.include);
   const changed = inc.filter(i => Number(i.newPrice) !== Number(i.oldPrice));
+  const editedCount = filtered.filter(i => i.edited).length;
   const withChoices = inc.filter(i => Array.isArray(i.choices) && i.choices.length > 0);
   const oldAvg = inc.length ? inc.reduce((s, i) => s + Number(i.oldPrice), 0) / inc.length : 0;
   const newAvg = inc.length ? inc.reduce((s, i) => s + Number(i.newPrice), 0) / inc.length : 0;
@@ -952,8 +1020,8 @@ function updateStats(filtered) {
   document.getElementById("statOldAvg").textContent = `$${Math.round(oldAvg)}`;
   document.getElementById("statNewAvg").textContent = `$${Math.round(newAvg)}`;
   document.getElementById("statAvgDiff").textContent = `${diff >= 0 ? "+" : ""}$${Math.round(diff)} (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%)`;
-  document.getElementById("statChanged").textContent = `${changed.length} 項`;
-  document.getElementById("statChoicesCount").textContent = `已有擇一設定：${withChoices.length} 項`;
+  document.getElementById("statChanged").textContent = `${editedCount} / ${changed.length} 項`;
+  document.getElementById("statChoicesCount").textContent = `還沒改：${filtered.length - editedCount} 項｜擇一設定：${withChoices.length} 項`;
 }
 
 function toggleDetail(id) {
@@ -988,6 +1056,7 @@ function renderList() {
     const cardCls = [
       "item-card",
       item.isCombo ? "is-combo" : "",
+      item.edited ? "is-edited" : "",
       !item.include ? "excluded" : "",
       diff !== 0 ? "changed" : ""
     ].filter(Boolean).join(" ");
@@ -1054,6 +1123,9 @@ function renderList() {
         </div>
       </div>
       <div class="badges-row">
+        <button type="button" class="btn-sm ${item.edited ? "btn-edited-on" : "btn-edited-off"}" onclick="toggleEditedFlag(${item.id})">
+          ${item.edited ? `✓ 已改過・已暫存${item.editedAt ? " (" + item.editedAt + ")" : ""}` : "尚未修改（點此標記已改過）"}
+        </button>
         <label class="checkbox-label" style="font-size:0.78rem; color:var(--taitung-blue);">
           <input type="checkbox" ${item.isCombo ? "checked" : ""} onchange="toggleComboFlag(${item.id}, this.checked)">
           標記為套餐/拼盤（常駐展開介紹區）
@@ -1073,24 +1145,29 @@ function toggleComboFlag(id, val) {
   const item = items.find(i => i.id === id);
   if (!item) return;
   item.isCombo = val;
+  markItemEdited(item);
   if (val) expandedIds.add(id);
   saveData();
   renderList();
+  showToast(`「${item.name}」已暫時存檔`);
 }
 
 function updateField(id, key, val, allowSync) {
   const item = items.find(i => i.id === id);
   if (!item) return;
   item[key] = val;
+  markItemEdited(item);
   if (allowSync && document.getElementById("syncDupToggle").checked) {
     items.forEach(other => {
       if (other.id !== id && other.name === item.name) {
         other[key] = val;
+        markItemEdited(other);
       }
     });
   }
   saveData();
   renderList();
+  showToast(`「${item.name}」已暫時存檔`);
 }
 
 function updatePrice(id, val) {
@@ -1098,18 +1175,21 @@ function updatePrice(id, val) {
   const item = items.find(i => i.id === id);
   if (!item) return;
   item.newPrice = num;
+  markItemEdited(item);
+  let synced = 0;
   if (document.getElementById("syncDupToggle").checked) {
-    let synced = 0;
     items.forEach(other => {
       if (other.id !== id && other.name === item.name) {
         other.newPrice = num;
+        markItemEdited(other);
         synced++;
       }
     });
-    if (synced > 0) showToast(`已同步更新其他分類中的「${item.name}」為 $${num}`);
   }
   saveData();
   renderList();
+  if (synced > 0) showToast(`已暫存並同步其他分類的「${item.name}」為 $${num}`);
+  else showToast(`「${item.name}」$${num} 已暫時存檔`);
 }
 
 function stepPrice(id, delta) {
@@ -1119,10 +1199,12 @@ function stepPrice(id, delta) {
 }
 
 function syncChoicesIfNeeded(item) {
+  markItemEdited(item);
   if (!document.getElementById("syncDupToggle").checked) return;
   items.forEach(other => {
     if (other.id !== item.id && other.name === item.name) {
       other.choices = JSON.parse(JSON.stringify(item.choices));
+      markItemEdited(other);
     }
   });
 }
@@ -1196,6 +1278,7 @@ function applyBatch(scope) {
   targets.forEach(item => {
     let calc = mode === "pct" ? item.oldPrice * (1 + val / 100) : item.oldPrice + val;
     item.newPrice = useRound ? customRound(calc) : Math.round(calc);
+    markItemEdited(item);
     updatedNames[item.name] = item.newPrice;
   });
 
@@ -1203,6 +1286,7 @@ function applyBatch(scope) {
     items.forEach(item => {
       if (item.category !== targetCat && updatedNames[item.name] !== undefined) {
         item.newPrice = updatedNames[item.name];
+        markItemEdited(item);
       }
     });
   }
@@ -1217,6 +1301,8 @@ function resetCurrentCategory() {
   items.forEach(i => {
     if (activeCategory === "全部" || i.category === activeCategory) {
       i.newPrice = i.oldPrice;
+      i.edited = false;
+      i.editedAt = "";
     }
   });
   saveData();
@@ -1254,7 +1340,9 @@ function addNewItem() {
     contents: "",
     choices: isCombo ? [{ title: "主食擇一", options: [] }] : [],
     note: "",
-    include: true
+    include: true,
+    edited: true,
+    editedAt: getTimeLabel()
   });
   expandedIds.add(newId);
   saveData();
@@ -1503,7 +1591,7 @@ function handlePasswordLogin() {
   if (pw === AUTH_PASS.toLowerCase()) {
     unlockApp("密碼驗證成功，歡迎回來！");
   } else {
-    showLoginError("密碼錯誤，請確認為 iop95713 後再試一次。");
+    showLoginError("密碼錯誤，請重新輸入。");
     document.getElementById("loginPassword").select();
   }
 }
