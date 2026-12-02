@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>小時候早午餐｜新版菜單調價與套餐規劃工作台</title>
+<style>
+  :root {
+    --bg: #F5F2E8;
+    --card: #FFFFFF;
+    --green: #1B5E43;
+    --green-light: #EBF5F0;
+    --green-hover: #144933;
+    --taitung-blue: #2A6F97;
+    --taitung-blue-light: #EBF5FA;
+    --amber: #B45309;
+    --amber-bg: #FEF3C7;
+    --red: #C53030;
+    --red-bg: #FFF5F5;
+    --border: #D2DBD5;
+    --text: #1F2933;
+    --muted: #5F6C7B;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 18px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.14);
+  }
+  .header-inner {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.2rem;
+    letter-spacing: 0.5px;
+  }
+  .brand small {
+    display: block;
+    font-size: 0.78rem;
+    opacity: 0.88;
+    margin-top: 2px;
+  }
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .btn-primary { background: #fff; color: var(--green); }
+  .btn-primary:hover { background: var(--green-light); }
+  .btn-blue { background: var(--taitung-blue); color: #fff; }
+  .btn-blue:hover { background: #205878; }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-green:hover { background: var(--green-hover); }
+  .btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.65); color: #fff; }
+  .btn-outline:hover { background: rgba(255,255,255,0.16); }
+  .btn-subtle { background: var(--green-light); color: var(--green); border: 1px solid var(--border); }
+  .btn-subtle:hover { background: #d9ede3; }
+  .btn-blue-soft { background: var(--taitung-blue-light); color: var(--taitung-blue); border: 1px solid #b8d8e8; }
+  .btn-blue-soft:hover { background: #d8ecf6; }
+  .btn-danger { background: var(--red-bg); color: var(--red); border: 1px solid #feb2b2; }
+  .btn-danger:hover { background: #fed7d7; }
+  .btn-sm { padding: 4px 9px; font-size: 0.78rem; border-radius: 6px; }
+
+  .container {
+    max-width: 1280px;
+    margin: 16px auto 64px;
+    padding: 0 14px;
+  }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 14px;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--muted); }
+  .stat-val { font-size: 1.3rem; font-weight: 700; color: var(--green); margin-top: 2px; }
+  .stat-sub { font-size: 0.76rem; color: var(--muted); }
+
+  .panel {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 15px;
+    margin-bottom: 14px;
+  }
+  .panel-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--green);
+    margin: 0 0 9px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    align-items: center;
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    font-family: inherit;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 9px;
+    font-size: 0.88rem;
+    background: #fff;
+    color: var(--text);
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(27, 94, 67, 0.12);
+  }
+  .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .cat-bar {
+    display: flex;
+    overflow-x: auto;
+    gap: 7px;
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    scrollbar-width: thin;
+  }
+  .cat-chip {
+    white-space: nowrap;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .cat-chip.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .cat-chip .count { font-size: 0.74rem; opacity: 0.8; margin-left: 4px; }
+
+  /* Card-based responsive list (much better for mobile/iPad & combo details!) */
+  .item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .item-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    transition: border-color 0.15s ease;
+  }
+  .item-card.is-combo {
+    border-left: 5px solid var(--taitung-blue);
+  }
+  .item-card.changed {
+    background: #FFFDF7;
+  }
+  .item-card.excluded {
+    opacity: 0.48;
+    background: #F7F7F7;
+  }
+  .item-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .item-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 240px;
+  }
+  .cat-tag {
+    font-size: 0.74rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .name-input {
+    flex: 1;
+    min-width: 150px;
+    font-weight: 700;
+    font-size: 0.94rem;
+  }
+  .item-prices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .old-price {
+    font-size: 0.84rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .price-editor {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .step-btn {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+    background: #EDF2F7;
+    color: var(--text);
+    border-radius: 6px;
+  }
+  .step-btn:hover { background: #E2E8F0; }
+  .price-input {
+    width: 74px;
+    text-align: right;
+    font-weight: 700;
+    color: var(--taitung-blue);
+    font-size: 0.95rem;
+  }
+  .orig-input {
+    width: 66px;
+    text-align: right;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .diff-badge {
+    font-size: 0.8rem;
+    font-weight: 700;
+    min-width: 82px;
+    text-align: right;
+  }
+  .diff-pos { color: var(--green); }
+  .diff-neg { color: var(--red); }
+  .diff-zero { color: var(--muted); font-weight: 500; }
+
+  .badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+    align-items: center;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .badge-combo { background: var(--taitung-blue-light); color: var(--taitung-blue); }
+  .badge-dup { background: #EDE9FE; color: #5B21B6; }
+  .badge-warn { background: var(--amber-bg); color: var(--amber); }
+  .item-card.is-edited {
+    border-color: #16A34A;
+    box-shadow: 0 0 0 1px rgba(22, 163, 74, 0.15);
+  }
+  .badge-saved {
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #86EFAC;
+    font-weight: 700;
+  }
+  .badge-pending {
+    background: #F1F5F9;
+    color: #64748B;
+    border: 1px solid #CBD5E1;
+  }
+  .btn-edited-on {
+    background: #16A34A;
+    color: #fff;
+  }
+  .btn-edited-on:hover { background: #15803D; }
+  .btn-edited-off {
+    background: #F1F5F9;
+    color: #475569;
+    border: 1px solid #CBD5E1;
+  }
+  .btn-edited-off:hover { background: #E2E8F0; }
+
+
+  /* Combo & Choice Section */
+  .combo-box {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 780px) {
+    .combo-box { grid-template-columns: 1fr; }
+  }
+  .field-group label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 4px;
+  }
+  .field-group textarea {
+    width: 100%;
+    min-height: 56px;
+    resize: vertical;
+    font-size: 0.85rem;
+  }
+  .choices-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .choice-group-card {
+    background: var(--taitung-blue-light);
+    border: 1px solid #C5DFEC;
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .choice-group-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+  .choice-title-input {
+    width: 130px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 7px;
+  }
+  .choice-options-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .opt-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #fff;
+    border: 1px solid #B5D3E3;
+    color: var(--text);
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+  }
+  .opt-pill button {
+    padding: 0 3px;
+    font-size: 0.74rem;
+    background: transparent;
+    color: var(--red);
+  }
+  .add-opt-inline {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .add-opt-inline input {
+    width: 115px;
+    padding: 3px 7px;
+    font-size: 0.8rem;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--text);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.86rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 120;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.48);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 14px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+  }
+  .modal-head {
+    background: var(--green);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .modal-body textarea {
+    width: 100%;
+    height: 380px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.86rem;
+    padding: 10px;
+    line-height: 1.55;
+  }
+  .modal-foot {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  /* Preview Customer Menu Modal */
+  .preview-cat {
+    margin-bottom: 18px;
+  }
+  .preview-cat h3 {
+    margin: 0 0 8px 0;
+    padding-bottom: 4px;
+    border-bottom: 2px solid var(--green);
+    color: var(--green);
+    font-size: 1.05rem;
+  }
+  .preview-item {
+    padding: 8px 0;
+    border-bottom: 1px dashed #e2e8f0;
+  }
+  .preview-item-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+  }
+  .preview-desc {
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .preview-choice {
+    font-size: 0.82rem;
+    color: var(--taitung-blue);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* Login Overlay */
+  body.locked header,
+  body.locked .container {
+    display: none !important;
+  }
+  .login-overlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(160deg, #1B5E43 0%, #144933 55%, #2A6F97 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 9999;
+  }
+  .login-overlay.hidden {
+    display: none;
+  }
+  .login-card {
+    background: #FAF8F2;
+    border: 2px solid #D2DBD5;
+    border-radius: 18px;
+    max-width: 400px;
+    width: 100%;
+    padding: 28px 24px 24px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+    text-align: center;
+  }
+  .login-badge {
+    display: inline-block;
+    background: var(--green-light);
+    color: var(--green);
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .login-card h2 {
+    margin: 0 0 6px 0;
+    font-size: 1.35rem;
+    color: var(--green);
+  }
+  .login-card p.login-sub {
+    margin: 0 0 20px 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .pw-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+  .pw-wrap input {
+    width: 100%;
+    padding: 12px 44px 12px 14px;
+    font-size: 1rem;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: #fff;
+  }
+  .pw-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    color: var(--muted);
+    padding: 4px 8px;
+    font-size: 0.82rem;
+  }
+  .login-btn-full {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.96rem;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+  .touchid-btn {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 0.94rem;
+    border-radius: 10px;
+    background: var(--taitung-blue);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .touchid-btn:hover { background: #205878; }
+  .touchid-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .login-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .login-divider::before,
+  .login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .login-error {
+    color: var(--red);
+    background: var(--red-bg);
+    border: 1px solid #feb2b2;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.83rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .login-error.show { display: block; }
+  .login-hint {
+    margin-top: 12px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    line-height: 1.45;
+    text-align: left;
+    background: #fff;
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+</style>
+</head>
+<body class="locked">
+
+<!-- Login Overlay -->
+<div class="login-overlay" id="loginOverlay">
+  <div class="login-card">
+    <div class="login-badge">小時候早午餐｜後台專用</div>
+    <h2>新版菜單調價工作台</h2>
+    <p class="login-sub">請輸入管理密碼或使用 Touch ID / Face ID 驗證身分</p>
+
+    <div class="login-error" id="loginError"></div>
+
+    <div class="pw-wrap">
+      <input type="password" id="loginPassword" placeholder="請輸入管理密碼" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter'){handlePasswordLogin();}">
+      <button type="button" class="pw-toggle" onclick="togglePwVisibility()" id="pwToggleBtn">顯示</button>
+    </div>
+
+    <button type="button" class="btn-green login-btn-full" onclick="handlePasswordLogin()">密碼登入</button>
+
+    <div class="login-divider">或使用生物辨識</div>
+
+    <button type="button" class="touchid-btn" id="touchIdBtn" onclick="handleBiometricButton()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+        <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+        <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+        <path d="M2 12a10 10 0 0 1 18-6"/>
+        <path d="M2 16h.01"/>
+        <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+        <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+        <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+        <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+      </svg>
+      <span id="touchIdBtnText">使用 Touch ID / Face ID 登入</span>
+    </button>
+
+    <div class="login-hint" id="biometricHint"></div>
+  </div>
+</div>
+
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>小時候早午餐｜新版菜單調價與套餐規劃</h1>
+      <small>已完整收錄 23 分類・228 品項｜支援套餐內容介紹與多品項擇一設定</small>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" onclick="exportCSV()">匯出 Excel (CSV)</button>
+      <button class="btn-blue" onclick="openDesignerTextModal()">設計師文字稿</button>
+      <button class="btn-outline" onclick="openPreviewModal()">客人菜單預覽</button>
+      <button class="btn-outline" onclick="exportJSON()">備份</button>
+      <button class="btn-outline" onclick="document.getElementById('importFile').click()">還原</button>
+      <button class="btn-outline" id="headerTouchIdBtn" onclick="toggleTouchIdBinding()">設定 Touch ID</button>
+      <button class="btn-outline" onclick="lockApp()">鎖定登出</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importJSON(event)">
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">目前檢視 / 納入新版</div>
+      <div class="stat-val" id="statCount">-</div>
+      <div class="stat-sub" id="statCatName">全部 23 分類</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">原平均售價</div>
+      <div class="stat-val" id="statOldAvg">-</div>
+      <div class="stat-sub">納入新版品項</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">新平均售價</div>
+      <div class="stat-val" id="statNewAvg">-</div>
+      <div class="stat-sub" id="statAvgDiff">-</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">已改過（已暫存） / 已調價</div>
+      <div class="stat-val" id="statChanged">-</div>
+      <div class="stat-sub" id="statChoicesCount">-</div>
+    </div>
+  </div>
+
+  <!-- Batch Adjust Panel -->
+  <div class="panel">
+    <div class="panel-title">
+      <span>區域批次調價工具（套用於目前選擇的分類）</span>
+      <label class="checkbox-label" style="color: var(--taitung-blue);">
+        <input type="checkbox" id="syncDupToggle" checked>
+        同名品項自動同步價格與內容介紹
+      </label>
+    </div>
+    <div class="controls-row">
+      <select id="batchMode">
+        <option value="pct">依百分比調整 (%)</option>
+        <option value="fixed">固定加減金額 ($)</option>
+      </select>
+      <input type="number" id="batchVal" value="10" step="1" style="width:88px;">
+      <label class="checkbox-label">
+        <input type="checkbox" id="useRounding" checked>
+        尾數規則（123→0、4567→5、89→10）
+      </label>
+      <button class="btn-green" onclick="applyBatch('current')">套用至目前分類</button>
+      <button class="btn-subtle" onclick="resetCurrentCategory()">還原目前分類原價</button>
+      <button class="btn-blue-soft" onclick="addNewItem()">＋ 新增品項</button>
+      <button class="btn-danger" onclick="resetAllData()" style="margin-left:auto;">全部重置</button>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <div class="panel" style="padding: 10px 14px;">
+    <div class="controls-row">
+      <input type="text" id="searchInput" placeholder="搜尋品項名稱、套餐內容、擇一選項..." style="flex:1; min-width:210px;" oninput="renderList()">
+      <label class="checkbox-label">
+        <input type="checkbox" id="onlyIncluded" onchange="renderList()">
+        僅顯示納入新版
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="onlyCombos" onchange="renderList()">
+        僅顯示套餐/拼盤
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="onlyChanged" onchange="renderList()">
+        僅顯示已調價
+      </label>
+      <label class="checkbox-label" style="color:#15803D; font-weight:600;">
+        <input type="checkbox" id="onlyEdited" onchange="if(this.checked){document.getElementById('onlyUnedited').checked=false;} renderList();">
+        僅顯示已改過（已暫存）
+      </label>
+      <label class="checkbox-label" style="color:#B45309; font-weight:600;">
+        <input type="checkbox" id="onlyUnedited" onchange="if(this.checked){document.getElementById('onlyEdited').checked=false;} renderList();">
+        僅顯示還沒改
+      </label>
+      <label class="checkbox-label">
+        <input type="checkbox" id="onlyWarnings" onchange="renderList()">
+        原價異常/重複
+      </label>
+    </div>
+  </div>
+
+  <!-- Category Chips -->
+  <div class="cat-bar" id="catBar"></div>
+
+  <!-- Main Item Cards -->
+  <div class="item-list" id="itemList"></div>
+</div>
+
+<!-- Designer Text Modal -->
+<div class="modal-backdrop" id="designerModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>給設計師的新版菜單純文字稿</strong>
+      <button class="btn-outline btn-sm" onclick="closeModal('designerModal')">關閉</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom:10px; display:flex; gap:12px; flex-wrap:wrap;">
+        <label class="checkbox-label"><input type="checkbox" id="txtIncludeContents" checked onchange="refreshDesignerText()"> 含套餐/餐點內容介紹</label>
+        <label class="checkbox-label"><input type="checkbox" id="txtIncludeChoices" checked onchange="refreshDesignerText()"> 含多品項擇一選項</label>
+        <label class="checkbox-label"><input type="checkbox" id="txtIncludeNote" checked onchange="refreshDesignerText()"> 含給設計師備註</label>
+        <label class="checkbox-label"><input type="checkbox" id="txtIncludeOrig" onchange="refreshDesignerText()"> 含劃線原價</label>
+        <label class="checkbox-label"><input type="checkbox" id="txtDedup" onchange="refreshDesignerText()"> 自動去除跨分類重複</label>
+      </div>
+      <textarea id="designerTextarea" readonly></textarea>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-subtle" onclick="downloadTXT()">下載 .txt 檔</button>
+      <button class="btn-green" onclick="copyDesignerText()">一鍵複製給設計師</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Preview Modal -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>客人端菜單預覽（含套餐內容與擇一選項）</strong>
+      <button class="btn-outline btn-sm" onclick="closeModal('previewModal')">關閉</button>
+    </div>
+    <div class="modal-body" id="previewBody"></div>
+    <div class="modal-foot">
+      <button class="btn-green" onclick="closeModal('previewModal')">完成預覽</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = "xiaoshihou_menu_pricing_v2";
+
+function safeLocalGet(k) {
+  try { return window.localStorage.getItem(k); } catch (e) { return null; }
+}
+function safeLocalSet(k, v) {
+  try { window.localStorage.setItem(k, v); } catch (e) {}
+}
+function safeLocalRemove(k) {
+  try { window.localStorage.removeItem(k); } catch (e) {}
+}
+function safeSessionGet(k) {
+  try { return window.sessionStorage.getItem(k); } catch (e) { return null; }
+}
+function safeSessionSet(k, v) {
+  try { window.sessionStorage.setItem(k, v); } catch (e) {}
+}
+function safeSessionRemove(k) {
+  try { window.sessionStorage.removeItem(k); } catch (e) {}
+}
+
+const INITIAL_DATA = [{"id": 1, "category": "新品上市！", "name": "1855板腱美式牛排大拼盤", "oldPrice": 419, "newPrice": 460, "origPrice": 449, "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 2, "category": "新品上市！", "name": "小時候朝氣蔬食拼盤", "oldPrice": 265, "newPrice": 290, "origPrice": "", "isCombo": true, "contents": "全素食拼盤", "choices": [], "note": "", "include": true}, {"id": 3, "category": "新品上市！", "name": "煙燻鮭魚沙拉", "oldPrice": 259, "newPrice": 259, "origPrice": 275, "isCombo": false, "contents": "厚切煙燻鮭魚、奇異果、鮮橙、蘋果、綿密地瓜、爽脆生菜", "choices": [], "note": "", "include": true}, {"id": 4, "category": "新品上市！", "name": "爐烤厚切培根佐秘製花生起司手打牛美式堡", "oldPrice": 185, "newPrice": 185, "origPrice": 205, "isCombo": false, "contents": "手打純牛漢堡排、炙烤厚切培根、香濃花生醬、起司、爽脆鮮蔬", "choices": [], "note": "", "include": true}, {"id": 5, "category": "新品上市！", "name": "迷你海陸可頌小拼盤", "oldPrice": 170, "newPrice": 185, "origPrice": 190, "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 6, "category": "新品上市！", "name": "博多辣明太子佐深海鱈魚鮮蝦美式堡", "oldPrice": 160, "newPrice": 160, "origPrice": 185, "isCombo": false, "contents": "黃金鱈魚排、彈牙鮮蝦、主廚秘製微辛明太子醬", "choices": [], "note": "", "include": true}, {"id": 7, "category": "新品上市！", "name": "小山園抹茶拿鐵", "oldPrice": 145, "newPrice": 145, "origPrice": 170, "isCombo": false, "contents": "日本小山園抹茶、濃醇鮮奶", "choices": [], "note": "", "include": true}, {"id": 8, "category": "新品上市！", "name": "奇異蘋果紅龍綜合優格冰沙", "oldPrice": 130, "newPrice": 130, "origPrice": 150, "isCombo": false, "contents": "新鮮蘋果、奇異果、火龍果、無糖優格、蜂蜜", "choices": [], "note": "", "include": true}, {"id": 9, "category": "新品上市！", "name": "爆漿乳酪火腿熱壓吐司", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 10, "category": "法式吐司系列", "name": "厚切培根楓糖法國吐司", "oldPrice": 150, "newPrice": 150, "origPrice": 175, "isCombo": false, "contents": "法式吐司、厚切培根、琥珀色楓糖", "choices": [], "note": "本產品含肉桂", "include": true}, {"id": 11, "category": "法式吐司系列", "name": "熔岩金脆德腸法國吐司", "oldPrice": 165, "newPrice": 165, "origPrice": 180, "isCombo": false, "contents": "法式吐司、德式脆腸、熔岩起司", "choices": [], "note": "", "include": true}, {"id": 12, "category": "法式吐司系列", "name": "巧克力聖代法國吐司", "oldPrice": 135, "newPrice": 135, "origPrice": 150, "isCombo": false, "contents": "法式厚片吐司、冰淇淋、特調巧克力醬", "choices": [], "note": "本產品含肉桂", "include": true}, {"id": 13, "category": "法式吐司系列", "name": "台式傳統法式吐司（附煉乳）", "oldPrice": 60, "newPrice": 60, "origPrice": 75, "isCombo": false, "contents": "古早味蛋液法式吐司、附煉乳", "choices": [], "note": "", "include": true}, {"id": 14, "category": "拼盤系列", "name": "1855板腱美式牛排大拼盤", "oldPrice": 419, "newPrice": 460, "origPrice": 449, "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 15, "category": "拼盤系列", "name": "鴨鴨的秘密花園午餐拼盤", "oldPrice": 320, "newPrice": 350, "origPrice": 350, "isCombo": true, "contents": "鮮嫩蜜汁鴨胸、日式胡麻花椰菜、新鮮生菜、季節鮮果（可補差額換飲品折抵$30）", "choices": [{"title": "主食擇一", "options": ["香Q白飯", "桂圓核桃麵包"]}], "note": "製作時間約30~45分鐘", "include": true}, {"id": 16, "category": "拼盤系列", "name": "香煎鮭魚雙鮮大拼盤", "oldPrice": 299, "newPrice": 330, "origPrice": 320, "isCombo": true, "contents": "香煎鮭魚、去殼大蝦4隻、滑嫩炒蛋、帶皮地瓜、桂圓核桃麵包、水果沙拉、黑糖堅果優格", "choices": [], "note": "", "include": true}, {"id": 17, "category": "拼盤系列", "name": "小時候朝氣蔬食拼盤", "oldPrice": 265, "newPrice": 290, "origPrice": "", "isCombo": true, "contents": "全素食拼盤", "choices": [], "note": "", "include": true}, {"id": 18, "category": "拼盤系列", "name": "雞腿排拼盤", "oldPrice": 250, "newPrice": 275, "origPrice": "", "isCombo": true, "contents": "義式香料雞腿排、清爽沙拉、酥脆薯條、綿密地瓜、水煮蛋", "choices": [{"title": "主食擇一", "options": ["桂圓核桃麵包", "特製鮪魚厚片"]}], "note": "", "include": true}, {"id": 19, "category": "拼盤系列", "name": "鮮蝦地瓜泥蛋捲拼盤", "oldPrice": 250, "newPrice": 275, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 20, "category": "拼盤系列", "name": "100%手打牛肉漢堡排拼盤", "oldPrice": 250, "newPrice": 275, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "製作時間約20~40分鐘", "include": true}, {"id": 21, "category": "拼盤系列", "name": "就是炸物拼盤", "oldPrice": 250, "newPrice": 275, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 22, "category": "拼盤系列", "name": "德式香腸拼盤", "oldPrice": 200, "newPrice": 220, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 23, "category": "拼盤系列", "name": "軟法午餐拼盤", "oldPrice": 200, "newPrice": 220, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 24, "category": "拼盤系列", "name": "兒童餐拼盤", "oldPrice": 200, "newPrice": 220, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 25, "category": "拼盤系列", "name": "法國麵包佐鮪魚拼盤", "oldPrice": 200, "newPrice": 220, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 26, "category": "拼盤系列", "name": "美式炸雞拼盤", "oldPrice": 200, "newPrice": 220, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "製作時間約20~40分鐘", "include": true}, {"id": 27, "category": "拼盤系列", "name": "勁辣無敵肉霸堡拼盤", "oldPrice": 200, "newPrice": 220, "origPrice": "", "isCombo": true, "contents": "厚實多汁肉排（取代麵包）、酥脆培根、美生菜、濃郁起司、微辣塔塔醬", "choices": [], "note": "", "include": true}, {"id": 28, "category": "拼盤系列", "name": "迷你海陸可頌小拼盤", "oldPrice": 170, "newPrice": 185, "origPrice": 190, "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 29, "category": "拼盤系列", "name": "照燒烤雞商業拼盤", "oldPrice": 160, "newPrice": 175, "origPrice": 189, "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 30, "category": "拼盤系列", "name": "午間可頌拼盤", "oldPrice": 160, "newPrice": 175, "origPrice": 180, "isCombo": true, "contents": "香酥可頌、煙燻雞肉、火腿、濃郁起司、美生菜、新鮮蕃茄片、金黃酥脆薯條", "choices": [], "note": "大可頌缺貨時以兩個小可頌替代", "include": true}, {"id": 31, "category": "吐司", "name": "煎蛋吐司", "oldPrice": 30, "newPrice": 30, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 32, "category": "吐司", "name": "起司蛋吐司", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 33, "category": "吐司", "name": "培根蛋吐司", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 34, "category": "吐司", "name": "鮪魚蛋吐司", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 35, "category": "吐司", "name": "香雞蛋吐司", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 36, "category": "吐司", "name": "燒肉蛋吐司", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 37, "category": "吐司", "name": "卡啦雞腿蛋吐司", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 38, "category": "吐司", "name": "肉鬆蛋吐司", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 39, "category": "吐司", "name": "蔬菜蛋吐司", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 40, "category": "吐司", "name": "鮪魚玉米蛋吐司", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 41, "category": "蛋餅", "name": "原味蛋餅", "oldPrice": 30, "newPrice": 30, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 42, "category": "蛋餅", "name": "起士蛋餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 43, "category": "蛋餅", "name": "玉米蛋餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 44, "category": "蛋餅", "name": "鮪魚蛋餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 45, "category": "蛋餅", "name": "培根蛋餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 46, "category": "蛋餅", "name": "九層塔蛋餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 47, "category": "蛋餅", "name": "火腿蛋餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 48, "category": "蛋餅", "name": "肉鬆蛋餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 49, "category": "蛋餅", "name": "燒肉蛋餅", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 50, "category": "蛋餅", "name": "薯餅起士蛋餅", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 51, "category": "蛋餅", "name": "高麗菜玉米蛋餅", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 52, "category": "蛋餅", "name": "特製剝皮辣椒蛋餅（豬）", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 53, "category": "蛋餅", "name": "火腿蛋餅（重複項）", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "原系統同分類重複", "include": false}, {"id": 54, "category": "蛋餅", "name": "泡菜蛋餅", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 55, "category": "漢堡", "name": "香雞蛋堡", "oldPrice": 45, "newPrice": 45, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 56, "category": "漢堡", "name": "燒肉蛋堡", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 57, "category": "漢堡", "name": "歐姆蛋堡", "oldPrice": 45, "newPrice": 45, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 58, "category": "漢堡", "name": "起司豬排堡", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 59, "category": "漢堡", "name": "卡啦雞腿蛋堡", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 60, "category": "漢堡", "name": "燻雞蛋堡", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 61, "category": "漢堡", "name": "鱈魚蛋堡", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 62, "category": "漢堡", "name": "牛肉蛋堡", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 63, "category": "總匯", "name": "燒肉總匯", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 64, "category": "總匯", "name": "卡啦雞腿總匯", "oldPrice": 85, "newPrice": 85, "origPrice": "", "isCombo": true, "contents": "", "choices": [{"title": "口味擇一", "options": ["原味", "辣味"]}], "note": "", "include": true}, {"id": 65, "category": "總匯", "name": "海陸蛋總匯", "oldPrice": 85, "newPrice": 85, "origPrice": "", "isCombo": false, "contents": "陸地麥香雞、海味鮪魚", "choices": [], "note": "", "include": true}, {"id": 66, "category": "總匯", "name": "培根起司蛋總匯", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 67, "category": "吐司系列", "name": "果醬吐司", "oldPrice": 25, "newPrice": 25, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 68, "category": "吐司系列", "name": "培根蛋吐司", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 69, "category": "吐司系列", "name": "薯泥蛋吐司", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 70, "category": "吐司系列", "name": "蔬菜蛋沙拉吐司", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 71, "category": "吐司系列", "name": "燒肉蛋吐司", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 72, "category": "吐司系列", "name": "燻雞蛋吐司", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 73, "category": "吐司系列", "name": "焗烤燻雞厚片", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 74, "category": "吐司系列", "name": "卡啦雞腿蛋吐司", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 75, "category": "吐司系列", "name": "鮪魚玉米蛋吐司", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 76, "category": "漢堡系列", "name": "蔬菜漢堡", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 77, "category": "漢堡系列", "name": "鱈魚漢堡", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 78, "category": "漢堡系列", "name": "勁辣雞腿漢堡", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 79, "category": "漢堡系列", "name": "卡啦雞腿蛋堡", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 80, "category": "漢堡系列", "name": "培根牛肉堡", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 81, "category": "漢堡系列", "name": "博多辣明太子佐深海鱈魚鮮蝦美式堡", "oldPrice": 160, "newPrice": 160, "origPrice": 185, "isCombo": false, "contents": "黃金鱈魚排、彈牙鮮蝦、主廚秘製微辛明太子醬", "choices": [], "note": "", "include": true}, {"id": 82, "category": "漢堡系列", "name": "爐烤厚切培根佐秘製花生起司手打牛美式堡", "oldPrice": 185, "newPrice": 185, "origPrice": 205, "isCombo": false, "contents": "手打純牛漢堡排、炙烤厚切培根、香濃花生醬、起司、爽脆鮮蔬", "choices": [], "note": "", "include": true}, {"id": 83, "category": "熱壓吐司系列", "name": "經典滿月壽喜牛蛋熱壓吐司", "oldPrice": 119, "newPrice": 119, "origPrice": 139, "isCombo": false, "contents": "壽喜燒牛肉、鮮甜洋蔥、鴻禧菇、生蛋黃直接熱壓", "choices": [], "note": "", "include": true}, {"id": 84, "category": "熱壓吐司系列", "name": "松露蛋熱壓吐司", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 85, "category": "熱壓吐司系列", "name": "鮪魚起司熱壓吐司", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 86, "category": "熱壓吐司系列", "name": "燻雞蛋熱壓吐司", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 87, "category": "熱壓吐司系列", "name": "打拋豬熱壓吐司", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 88, "category": "熱壓吐司系列", "name": "金黃芥末乳酪德腸熱壓吐司", "oldPrice": 75, "newPrice": 75, "origPrice": 85, "isCombo": false, "contents": "德式香腸、濃郁乳酪、蜂蜜芥末", "choices": [], "note": "", "include": true}, {"id": 89, "category": "熱壓吐司系列", "name": "爆漿乳酪火腿熱壓吐司", "oldPrice": 75, "newPrice": 75, "origPrice": 100, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 90, "category": "總匯系列", "name": "地瓜泥鮮蝦總匯", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 91, "category": "總匯系列", "name": "燒肉總匯", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 92, "category": "總匯系列", "name": "海陸蛋總匯", "oldPrice": 85, "newPrice": 85, "origPrice": "", "isCombo": false, "contents": "陸地麥香雞、海味鮪魚", "choices": [], "note": "", "include": true}, {"id": 93, "category": "總匯系列", "name": "卡啦雞腿總匯", "oldPrice": 85, "newPrice": 85, "origPrice": "", "isCombo": true, "contents": "", "choices": [{"title": "口味擇一", "options": ["原味", "辣味"]}], "note": "", "include": true}, {"id": 94, "category": "蛋餅系列", "name": "九層塔蛋餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 95, "category": "蛋餅系列", "name": "薯餅起司蛋餅", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 96, "category": "蛋餅系列", "name": "菇菇蛋餅", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 97, "category": "蛋餅系列", "name": "鮮蝦蛋餅", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 98, "category": "蛋餅系列", "name": "特製剝皮辣椒蛋餅（豬）", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 99, "category": "蛋餅系列", "name": "打拋豬蛋餅", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 100, "category": "蛋餅系列", "name": "泡菜蛋餅", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 101, "category": "蛋餅系列", "name": "雙倍乳酪起司蛋餅", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 102, "category": "蛋餅系列", "name": "芋泥起司蛋餅", "oldPrice": 55, "newPrice": 55, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 103, "category": "鬆餅系列", "name": "鮪魚鬆餅", "oldPrice": 165, "newPrice": 165, "origPrice": 180, "isCombo": false, "contents": "水滴鬆餅、特調鮪魚內餡", "choices": [], "note": "", "include": true}, {"id": 104, "category": "鬆餅系列", "name": "蜂蜜鬆餅", "oldPrice": 150, "newPrice": 150, "origPrice": 180, "isCombo": false, "contents": "水滴鬆餅、金黃蜂蜜", "choices": [], "note": "", "include": true}, {"id": 105, "category": "鬆餅系列", "name": "巧克力鬆餅", "oldPrice": 150, "newPrice": 150, "origPrice": 175, "isCombo": false, "contents": "水滴鬆餅、濃郁巧克力醬", "choices": [], "note": "", "include": true}, {"id": 106, "category": "鬆餅系列", "name": "冰淇淋鬆餅", "oldPrice": 165, "newPrice": 165, "origPrice": 180, "isCombo": false, "contents": "現烤鬆餅、冰淇淋", "choices": [], "note": "", "include": true}, {"id": 107, "category": "鬆餅系列", "name": "黑糖麻糬奶油鬆餅", "oldPrice": 170, "newPrice": 170, "origPrice": 185, "isCombo": false, "contents": "現烤鬆餅、濃郁奶油、黑糖、Q彈麻糬", "choices": [], "note": "", "include": true}, {"id": 108, "category": "鬆餅系列", "name": "Coming soon", "oldPrice": 269, "newPrice": 269, "origPrice": 320, "isCombo": false, "contents": "現做鬆餅、新鮮草莓、奶香", "choices": [], "note": "待正式命名", "include": true}, {"id": 109, "category": "泰式系列", "name": "打拋豬蛋餅", "oldPrice": 65, "newPrice": 65, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 110, "category": "泰式系列", "name": "打拋豬熱壓吐司", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 111, "category": "泰式系列", "name": "泰式炸雞打拋豬飯", "oldPrice": 160, "newPrice": 160, "origPrice": "", "isCombo": false, "contents": "九層塔香辣打拋豬肉、泰式炸雞、半熟太陽蛋", "choices": [], "note": "炸雞售完更換為排骨酥", "include": true}, {"id": 112, "category": "泰式系列", "name": "打拋豬起司薯條", "oldPrice": 120, "newPrice": 120, "origPrice": 150, "isCombo": false, "contents": "酥炸薯條、香辣打拋豬肉、濃郁起司醬", "choices": [], "note": "", "include": true}, {"id": 113, "category": "點心系列", "name": "荷包蛋", "oldPrice": 20, "newPrice": 20, "origPrice": 25, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 114, "category": "點心系列", "name": "水煮蛋", "oldPrice": 20, "newPrice": 20, "origPrice": 25, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 115, "category": "點心系列", "name": "小時候好吃滷蛋", "oldPrice": 20, "newPrice": 20, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 116, "category": "點心系列", "name": "白飯", "oldPrice": 15, "newPrice": 15, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 117, "category": "點心系列", "name": "熱狗", "oldPrice": 25, "newPrice": 25, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 118, "category": "點心系列", "name": "玉米蛋", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 119, "category": "點心系列", "name": "地瓜", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 120, "category": "點心系列", "name": "薯餅", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "4個", "choices": [], "note": "", "include": true}, {"id": 121, "category": "點心系列", "name": "薯條", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 122, "category": "點心系列", "name": "德式香腸", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 123, "category": "點心系列", "name": "小雞塊", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 124, "category": "點心系列", "name": "小肉豆", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 125, "category": "點心系列", "name": "卡啦雞腿(辣味)", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 126, "category": "點心系列", "name": "卡啦雞腿(原味)", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 127, "category": "點心系列", "name": "蘿蔔糕炒蛋", "oldPrice": 45, "newPrice": 45, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 128, "category": "點心系列", "name": "麥克雞塊", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "5個", "choices": [], "note": "", "include": true}, {"id": 129, "category": "點心系列", "name": "洋蔥圈", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "5個", "choices": [], "note": "", "include": true}, {"id": 130, "category": "點心系列", "name": "炸雞塊（帶骨）", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "1塊", "choices": [], "note": "", "include": true}, {"id": 131, "category": "點心系列", "name": "地瓜QQ球（8顆）", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "8顆", "choices": [], "note": "", "include": true}, {"id": 132, "category": "點心系列", "name": "軟法麵包", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 133, "category": "點心系列", "name": "搖滾辣味雞球", "oldPrice": 50, "newPrice": 50, "origPrice": 65, "isCombo": false, "contents": "辣味胡椒雞球", "choices": [], "note": "", "include": true}, {"id": 134, "category": "點心系列", "name": "蘑菇麵加蛋", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 135, "category": "點心系列", "name": "黑胡椒麵加蛋", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 136, "category": "點心系列", "name": "帶皮脆薯", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 137, "category": "點心系列", "name": "香檸雞柳條", "oldPrice": 75, "newPrice": 75, "origPrice": "", "isCombo": false, "contents": "5條", "choices": [], "note": "", "include": true}, {"id": 138, "category": "點心系列", "name": "松露薯條", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 139, "category": "點心系列", "name": "無骨排骨酥（100g+-5）", "oldPrice": 89, "newPrice": 89, "origPrice": 110, "isCombo": false, "contents": "嚴選無骨豬肉切塊酥炸", "choices": [], "note": "", "include": true}, {"id": 140, "category": "點心系列", "name": "起司條（5入）", "oldPrice": 100, "newPrice": 100, "origPrice": 120, "isCombo": false, "contents": "5入", "choices": [], "note": "", "include": true}, {"id": 141, "category": "點心系列", "name": "水果優格", "oldPrice": 120, "newPrice": 120, "origPrice": 150, "isCombo": false, "contents": "季節水果、優格", "choices": [], "note": "", "include": true}, {"id": 142, "category": "點心系列", "name": "打拋豬起司薯條", "oldPrice": 120, "newPrice": 120, "origPrice": 150, "isCombo": false, "contents": "酥炸薯條、香辣打拋豬肉、起司醬", "choices": [], "note": "", "include": true}, {"id": 143, "category": "點心系列", "name": "韓式辣泡麵", "oldPrice": 160, "newPrice": 160, "origPrice": "", "isCombo": false, "contents": "豬肉片、起司片、季節時蔬、半熟蛋、德式香腸、韓式拉麵", "choices": [], "note": "", "include": true}, {"id": 144, "category": "點心系列", "name": "就是炸物拼盤", "oldPrice": 250, "newPrice": 250, "origPrice": "", "isCombo": true, "contents": "", "choices": [], "note": "", "include": true}, {"id": 145, "category": "醬量加購", "name": "地中海美乃滋辣醬", "oldPrice": 30, "newPrice": 30, "origPrice": 49, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 146, "category": "醬量加購", "name": "松露美乃滋醬", "oldPrice": 30, "newPrice": 30, "origPrice": 49, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 147, "category": "醬量加購", "name": "莎莎醬", "oldPrice": 30, "newPrice": 30, "origPrice": 40, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 148, "category": "醬量加購", "name": "千島醬", "oldPrice": 30, "newPrice": 30, "origPrice": 40, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 149, "category": "醬量加購", "name": "凱撒醬", "oldPrice": 30, "newPrice": 30, "origPrice": 40, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 150, "category": "醬量加購", "name": "胡麻醬", "oldPrice": 30, "newPrice": 30, "origPrice": 40, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 151, "category": "沙拉系列", "name": "蔬食沙拉", "oldPrice": 150, "newPrice": 150, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 152, "category": "沙拉系列", "name": "雞肉沙拉", "oldPrice": 150, "newPrice": 150, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 153, "category": "沙拉系列", "name": "鮪魚沙拉", "oldPrice": 150, "newPrice": 150, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 154, "category": "沙拉系列", "name": "鮮蝦沙拉", "oldPrice": 150, "newPrice": 150, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 155, "category": "沙拉系列", "name": "水果沙拉", "oldPrice": 150, "newPrice": 150, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 156, "category": "沙拉系列", "name": "雞腿排沙拉", "oldPrice": 200, "newPrice": 200, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 157, "category": "沙拉系列", "name": "煙燻鮭魚沙拉", "oldPrice": 259, "newPrice": 259, "origPrice": 275, "isCombo": false, "contents": "厚切煙燻鮭魚、奇異果、鮮橙、蘋果、綿密地瓜、爽脆生菜", "choices": [], "note": "", "include": true}, {"id": 158, "category": "飲品系列(冰)", "name": "紅茶(冰)", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "傳統古早味沖泡紅茶", "choices": [], "note": "", "include": true}, {"id": 159, "category": "飲品系列(冰)", "name": "豆漿(冰)", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 160, "category": "飲品系列(冰)", "name": "綠茶(冰)", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 161, "category": "飲品系列(冰)", "name": "奶茶(冰)", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 162, "category": "飲品系列(冰)", "name": "豆漿紅茶", "oldPrice": 45, "newPrice": 45, "origPrice": 55, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 163, "category": "飲品系列(冰)", "name": "紅烏龍茶(冰)", "oldPrice": 45, "newPrice": 45, "origPrice": "", "isCombo": false, "contents": "台東特產紅烏龍茶葉", "choices": [], "note": "", "include": true}, {"id": 164, "category": "飲品系列(冰)", "name": "咖啡牛奶(冰)", "oldPrice": 45, "newPrice": 45, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 165, "category": "飲品系列(冰)", "name": "南瓜豆漿(冰)", "oldPrice": 50, "newPrice": 50, "origPrice": "", "isCombo": false, "contents": "每日現磨豆漿、手工熬煮新鮮南瓜", "choices": [], "note": "", "include": true}, {"id": 166, "category": "飲品系列(冰)", "name": "可樂", "oldPrice": 50, "newPrice": 50, "origPrice": 65, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 167, "category": "飲品系列(冰)", "name": "香甜柚子茶(冰)", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 168, "category": "飲品系列(冰)", "name": "鮮奶茶(冰)", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 169, "category": "飲品系列(冰)", "name": "鮮奶綠(冰)", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 170, "category": "飲品系列(冰)", "name": "美式咖啡(冰)", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 171, "category": "飲品系列(冰)", "name": "拿鐵(冰)", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 172, "category": "飲品系列(冰)", "name": "鮮奶(冰)", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 173, "category": "飲品系列(冰)", "name": "生椰美式", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "天然椰子水、美式咖啡", "choices": [], "note": "", "include": true}, {"id": 174, "category": "飲品系列(冰)", "name": "冰椰抹茶", "oldPrice": 70, "newPrice": 70, "origPrice": 80, "isCombo": false, "contents": "天然椰子水、抹茶", "choices": [], "note": "", "include": true}, {"id": 175, "category": "飲品系列(冰)", "name": "冰淇淋紅茶", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "古早味紅茶、冰淇淋", "choices": [], "note": "", "include": true}, {"id": 176, "category": "飲品系列(冰)", "name": "蜂蜜檸檬（冰）", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度冰塊固定", "include": true}, {"id": 177, "category": "飲品系列(冰)", "name": "焦糖鮮奶茶（冰）", "oldPrice": 90, "newPrice": 90, "origPrice": 100, "isCombo": false, "contents": "濃厚紅茶、鮮奶、焦糖醬", "choices": [], "note": "", "include": true}, {"id": 178, "category": "飲品系列(冰)", "name": "冰淇淋奶茶", "oldPrice": 90, "newPrice": 90, "origPrice": "", "isCombo": false, "contents": "奶茶、冰淇淋", "choices": [], "note": "", "include": true}, {"id": 179, "category": "飲品系列(冰)", "name": "濃醇抹茶拿鐵（冰）", "oldPrice": 95, "newPrice": 95, "origPrice": "", "isCombo": false, "contents": "日本宇治抹茶粉、濃醇鮮奶", "choices": [], "note": "", "include": true}, {"id": 180, "category": "飲品系列(冰)", "name": "冰淇淋鮮奶茶", "oldPrice": 110, "newPrice": 110, "origPrice": "", "isCombo": false, "contents": "紅茶、鮮奶、冰淇淋", "choices": [], "note": "", "include": true}, {"id": 181, "category": "飲品系列(冰)", "name": "黑糖鮮奶茶", "oldPrice": 110, "newPrice": 110, "origPrice": 135, "isCombo": false, "contents": "黑糖、鮮奶茶", "choices": [], "note": "含咖啡因", "include": true}, {"id": 182, "category": "飲品系列(冰)", "name": "焦糖鮮奶（冰）", "oldPrice": 110, "newPrice": 110, "origPrice": 120, "isCombo": false, "contents": "焦糖糖漿、鮮奶", "choices": [], "note": "", "include": true}, {"id": 183, "category": "飲品系列(冰)", "name": "焦糖拿鐵（冰）", "oldPrice": 110, "newPrice": 110, "origPrice": 120, "isCombo": false, "contents": "咖啡、鮮奶、焦糖糖漿", "choices": [], "note": "", "include": true}, {"id": 184, "category": "飲品系列(冰)", "name": "奇異蘋果紅龍綜合優格冰沙", "oldPrice": 130, "newPrice": 130, "origPrice": 150, "isCombo": false, "contents": "新鮮蘋果、奇異果、火龍果、無糖優格、蜂蜜", "choices": [], "note": "", "include": true}, {"id": 185, "category": "飲品系列(熱)", "name": "紅茶(熱)", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 186, "category": "飲品系列(熱)", "name": "綠茶(熱)", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 187, "category": "飲品系列(熱)", "name": "豆漿(熱)", "oldPrice": 35, "newPrice": 35, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 188, "category": "飲品系列(熱)", "name": "奶茶(熱)", "oldPrice": 40, "newPrice": 40, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 189, "category": "飲品系列(熱)", "name": "豆漿紅茶（熱）", "oldPrice": 45, "newPrice": 45, "origPrice": 55, "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 190, "category": "飲品系列(熱)", "name": "紅烏龍茶(熱)", "oldPrice": 45, "newPrice": 45, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 191, "category": "飲品系列(熱)", "name": "咖啡牛奶(熱)", "oldPrice": 45, "newPrice": 45, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 192, "category": "飲品系列(熱)", "name": "南瓜豆漿(熱)", "oldPrice": 50, "newPrice": 50, "origPrice": 55, "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 193, "category": "飲品系列(熱)", "name": "香甜柚子茶(熱)", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 194, "category": "飲品系列(熱)", "name": "鮮奶茶(熱)", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "甜度固定", "include": true}, {"id": 195, "category": "飲品系列(熱)", "name": "鮮奶綠(熱)", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 196, "category": "飲品系列(熱)", "name": "美式咖啡(熱)", "oldPrice": 60, "newPrice": 60, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 197, "category": "飲品系列(熱)", "name": "拿鐵(熱)", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "無糖", "include": true}, {"id": 198, "category": "飲品系列(熱)", "name": "鮮奶(熱)", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 199, "category": "飲品系列(熱)", "name": "濃醇抹茶拿鐵（熱）", "oldPrice": 95, "newPrice": 95, "origPrice": "", "isCombo": false, "contents": "日本宇治抹茶粉、濃醇鮮奶", "choices": [], "note": "", "include": true}, {"id": 200, "category": "飲品系列(熱)", "name": "蜂蜜檸檬（熱）", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "固定容量與甜度", "include": true}, {"id": 201, "category": "飲品系列(熱)", "name": "黑糖鮮奶（熱）", "oldPrice": 110, "newPrice": 110, "origPrice": 135, "isCombo": false, "contents": "黑糖、鮮奶", "choices": [], "note": "", "include": true}, {"id": 202, "category": "肉羹系列", "name": "肉羹", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 203, "category": "肉羹系列", "name": "肉羹麵", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 204, "category": "肉羹系列", "name": "肉羹飯", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 205, "category": "肉羹系列", "name": "肉羹冬粉", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 206, "category": "肉羹系列", "name": "肉羹米粉", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 207, "category": "肉羹系列", "name": "肉羹燴飯", "oldPrice": 120, "newPrice": 120, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 208, "category": "肉羹系列", "name": "滷肉飯", "oldPrice": 70, "newPrice": 70, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 209, "category": "魷魚羹系列", "name": "魷魚羹", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 210, "category": "魷魚羹系列", "name": "魷魚羹麵", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 211, "category": "魷魚羹系列", "name": "魷魚羹飯", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 212, "category": "魷魚羹系列", "name": "魷魚羹冬粉", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 213, "category": "魷魚羹系列", "name": "魷魚羹米粉", "oldPrice": 80, "newPrice": 80, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 214, "category": "魷魚羹系列", "name": "魷魚燴飯", "oldPrice": 120, "newPrice": 120, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 215, "category": "魷魚羹系列", "name": "魷魚盤", "oldPrice": 120, "newPrice": 120, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 216, "category": "羊肉羹系列", "name": "羊肉羹", "oldPrice": 90, "newPrice": 90, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 217, "category": "羊肉羹系列", "name": "羊肉羹麵", "oldPrice": 90, "newPrice": 90, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 218, "category": "羊肉羹系列", "name": "羊肉羹飯", "oldPrice": 90, "newPrice": 90, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 219, "category": "羊肉羹系列", "name": "羊肉羹冬粉", "oldPrice": 90, "newPrice": 90, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 220, "category": "羊肉羹系列", "name": "羊肉羹米粉", "oldPrice": 90, "newPrice": 90, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 221, "category": "羊肉羹系列", "name": "羊肉燴飯", "oldPrice": 130, "newPrice": 130, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 222, "category": "羊肉羹系列", "name": "羊肉盤", "oldPrice": 130, "newPrice": 130, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 223, "category": "綜合羹系列", "name": "綜合羹", "oldPrice": 110, "newPrice": 110, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 224, "category": "綜合羹系列", "name": "綜合羹麵", "oldPrice": 110, "newPrice": 110, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 225, "category": "綜合羹系列", "name": "綜合羹飯", "oldPrice": 110, "newPrice": 110, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 226, "category": "綜合羹系列", "name": "綜合羹冬粉", "oldPrice": 110, "newPrice": 110, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 227, "category": "綜合羹系列", "name": "綜合羹米粉", "oldPrice": 110, "newPrice": 110, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}, {"id": 228, "category": "綜合羹系列", "name": "綜合燴飯", "oldPrice": 140, "newPrice": 140, "origPrice": "", "isCombo": false, "contents": "", "choices": [], "note": "", "include": true}];
+
+let items = [];
+let activeCategory = "全部";
+let expandedIds = new Set();
+
+function loadData() {
+  const saved = safeLocalGet(STORAGE_KEY);
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        items = parsed;
+        return;
+      }
+    } catch (e) {}
+  }
+  items = JSON.parse(JSON.stringify(INITIAL_DATA));
+}
+
+function saveData() {
+  safeLocalSet(STORAGE_KEY, JSON.stringify(items));
+}
+
+function getTimeLabel() {
+  const d = new Date();
+  const hh = String(d.getHours()).padStart(2, "0");
+  const mm = String(d.getMinutes()).padStart(2, "0");
+  return `${hh}:${mm}`;
+}
+
+function markItemEdited(item) {
+  if (!item) return;
+  item.edited = true;
+  item.editedAt = getTimeLabel();
+}
+
+function toggleEditedFlag(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  if (item.edited) {
+    item.edited = false;
+    item.editedAt = "";
+    showToast(`已取消「${item.name}」的已改過標記`);
+  } else {
+    markItemEdited(item);
+    showToast(`已標記「${item.name}」為已改過並暫時存檔`);
+  }
+  saveData();
+  renderList();
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function customRound(val) {
+  const n = Math.round(val);
+  const rem = ((n % 10) + 10) % 10;
+  const base = Math.floor(n / 10) * 10;
+  if (rem === 1 || rem === 2 || rem === 3) return base;
+  if (rem >= 4 && rem <= 7) return base + 5;
+  if (rem === 8 || rem === 9) return base + 10;
+  return base;
+}
+
+function escapeAttr(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/"/g, "&quot;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+}
+
+function getCategories() {
+  const set = new Set(items.map(i => i.category));
+  return ["全部", ...Array.from(set)];
+}
+
+function getDuplicateNames() {
+  const counts = {};
+  items.forEach(i => {
+    const clean = i.name.replace("（重複項）", "").trim();
+    counts[clean] = (counts[clean] || 0) + 1;
+  });
+  return counts;
+}
+
+function formatChoicesText(choices) {
+  if (!Array.isArray(choices) || choices.length === 0) return "";
+  return choices
+    .filter(c => c.options && c.options.length > 0)
+    .map(c => `${c.title || "擇一"}：${c.options.join(" / ")}`)
+    .join("；");
+}
+
+function renderCategories() {
+  const bar = document.getElementById("catBar");
+  const cats = getCategories();
+  bar.innerHTML = cats.map(c => {
+    const count = c === "全部" ? items.length : items.filter(i => i.category === c).length;
+    const isActive = c === activeCategory ? "active" : "";
+    const safeCat = c.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    return `<button class="cat-chip ${isActive}" onclick="selectCategory('${safeCat}')">${escapeAttr(c)}<span class="count">(${count})</span></button>`;
+  }).join("");
+}
+
+function selectCategory(cat) {
+  activeCategory = cat;
+  renderCategories();
+  renderList();
+}
+
+function getFilteredItems() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const onlyInc = document.getElementById("onlyIncluded").checked;
+  const onlyCombos = document.getElementById("onlyCombos").checked;
+  const onlyChg = document.getElementById("onlyChanged").checked;
+  const onlyEdited = document.getElementById("onlyEdited").checked;
+  const onlyUnedited = document.getElementById("onlyUnedited").checked;
+  const onlyWarn = document.getElementById("onlyWarnings").checked;
+  const dupCounts = getDuplicateNames();
+
+  return items.filter(item => {
+    if (activeCategory !== "全部" && item.category !== activeCategory) return false;
+    if (onlyInc && !item.include) return false;
+    if (onlyCombos && !item.isCombo) return false;
+    if (onlyChg && Number(item.newPrice) === Number(item.oldPrice)) return false;
+    if (onlyEdited && !item.edited) return false;
+    if (onlyUnedited && item.edited) return false;
+    if (onlyWarn) {
+      const clean = item.name.replace("（重複項）", "").trim();
+      const isDup = dupCounts[clean] > 1;
+      const origWarn = item.origPrice !== "" && Number(item.newPrice) >= Number(item.origPrice);
+      if (!isDup && !origWarn) return false;
+    }
+    if (q) {
+      const hay = [
+        item.name,
+        item.category,
+        item.contents || "",
+        item.note || "",
+        formatChoicesText(item.choices)
+      ].join(" ").toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function updateStats(filtered) {
+  const inc = filtered.filter(i => i.include);
+  const changed = inc.filter(i => Number(i.newPrice) !== Number(i.oldPrice));
+  const editedCount = filtered.filter(i => i.edited).length;
+  const withChoices = inc.filter(i => Array.isArray(i.choices) && i.choices.length > 0);
+  const oldAvg = inc.length ? inc.reduce((s, i) => s + Number(i.oldPrice), 0) / inc.length : 0;
+  const newAvg = inc.length ? inc.reduce((s, i) => s + Number(i.newPrice), 0) / inc.length : 0;
+  const diff = newAvg - oldAvg;
+  const pct = oldAvg > 0 ? (diff / oldAvg) * 100 : 0;
+
+  document.getElementById("statCount").textContent = `${filtered.length} / ${inc.length}`;
+  document.getElementById("statCatName").textContent = activeCategory === "全部" ? `全部 ${getCategories().length - 1} 分類` : `分類：${activeCategory}`;
+  document.getElementById("statOldAvg").textContent = `$${Math.round(oldAvg)}`;
+  document.getElementById("statNewAvg").textContent = `$${Math.round(newAvg)}`;
+  document.getElementById("statAvgDiff").textContent = `${diff >= 0 ? "+" : ""}$${Math.round(diff)} (${pct >= 0 ? "+" : ""}${pct.toFixed(1)}%)`;
+  document.getElementById("statChanged").textContent = `${editedCount} / ${changed.length} 項`;
+  document.getElementById("statChoicesCount").textContent = `還沒改：${filtered.length - editedCount} 項｜擇一設定：${withChoices.length} 項`;
+}
+
+function toggleDetail(id) {
+  if (expandedIds.has(id)) expandedIds.delete(id);
+  else expandedIds.add(id);
+  renderList();
+}
+
+function renderList() {
+  const filtered = getFilteredItems();
+  const dupCounts = getDuplicateNames();
+  updateStats(filtered);
+
+  const container = document.getElementById("itemList");
+  if (!filtered.length) {
+    container.innerHTML = `<div class="panel" style="text-align:center; padding:36px; color:var(--muted);">沒有符合條件的品項</div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(item => {
+    const diff = Number(item.newPrice) - Number(item.oldPrice);
+    const pct = item.oldPrice > 0 ? (diff / item.oldPrice) * 100 : 0;
+    const diffClass = diff > 0 ? "diff-pos" : (diff < 0 ? "diff-neg" : "diff-zero");
+    const diffStr = diff === 0 ? "不變" : `${diff > 0 ? "+" : ""}$${diff} (${pct > 0 ? "+" : ""}${pct.toFixed(1)}%)`;
+
+    const clean = item.name.replace("（重複項）", "").trim();
+    const isDup = dupCounts[clean] > 1;
+    const origWarn = item.origPrice !== "" && Number(item.newPrice) >= Number(item.origPrice);
+    const hasDetails = Boolean(item.contents || (item.choices && item.choices.length > 0) || item.isCombo);
+    const isExpanded = item.isCombo || expandedIds.has(item.id);
+
+    const cardCls = [
+      "item-card",
+      item.isCombo ? "is-combo" : "",
+      item.edited ? "is-edited" : "",
+      !item.include ? "excluded" : "",
+      diff !== 0 ? "changed" : ""
+    ].filter(Boolean).join(" ");
+
+    const choiceGroupsHtml = (item.choices || []).map((cg, cgIdx) => {
+      const optsHtml = (cg.options || []).map((opt, optIdx) =>
+        `<span class="opt-pill">${escapeAttr(opt)}<button title="移除選項" onclick="removeChoiceOption(${item.id}, ${cgIdx}, ${optIdx})">×</button></span>`
+      ).join("");
+      return `<div class="choice-group-card">
+        <div class="choice-group-head">
+          <input class="choice-title-input" type="text" value="${escapeAttr(cg.title)}" placeholder="例：主食擇一" onchange="updateChoiceTitle(${item.id}, ${cgIdx}, this.value)">
+          <button class="btn-danger btn-sm" style="margin-left:auto;" onclick="removeChoiceGroup(${item.id}, ${cgIdx})">刪除群組</button>
+        </div>
+        <div class="choice-options-list">
+          ${optsHtml}
+          <span class="add-opt-inline">
+            <input type="text" id="newOpt_${item.id}_${cgIdx}" placeholder="輸入選項..." onkeydown="if(event.key==='Enter'){addChoiceOption(${item.id},${cgIdx});}">
+            <button class="btn-blue btn-sm" onclick="addChoiceOption(${item.id}, ${cgIdx})">＋加選項</button>
+          </span>
+        </div>
+      </div>`;
+    }).join("");
+
+    const detailSection = isExpanded ? `
+      <div class="combo-box">
+        <div class="field-group">
+          <label>套餐 / 餐點內容介紹（給客人看裡面有含什麼）</label>
+          <textarea placeholder="例：香煎鮭魚、大蝦4隻、炒蛋、地瓜、桂圓核桃麵包、水果沙拉..." onchange="updateField(${item.id}, 'contents', this.value, true)">${escapeAttr(item.contents || "")}</textarea>
+          <div style="margin-top:6px;">
+            <label style="color:var(--muted); font-weight:600;">給設計師備註（不一定要印在菜單上）</label>
+            <input type="text" style="width:100%; font-size:0.83rem;" placeholder="例：含肉桂提醒、主推標記、放照片..." value="${escapeAttr(item.note || "")}" onchange="updateField(${item.id}, 'note', this.value, false)">
+          </div>
+        </div>
+        <div class="field-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label style="margin:0; color:var(--taitung-blue);">多品項擇一選擇（主食/口味/附餐多選一）</label>
+            <button class="btn-blue-soft btn-sm" onclick="addChoiceGroup(${item.id})">＋ 新增擇一群組</button>
+          </div>
+          <div class="choices-wrap">
+            ${choiceGroupsHtml || `<div style="font-size:0.82rem; color:var(--muted); padding:8px; background:#f8fafc; border-radius:8px; border:1px dashed var(--border);">尚未設定擇一選項。點擊右上「＋ 新增擇一群組」即可加入（如：主食擇一、飲品擇一、口味擇一）。</div>`}
+          </div>
+        </div>
+      </div>` : "";
+
+    return `<div class="${cardCls}">
+      <div class="item-top">
+        <div class="item-left">
+          <input type="checkbox" title="納入新版菜單" ${item.include ? "checked" : ""} onchange="updateField(${item.id}, 'include', this.checked, false)">
+          <span class="cat-tag">${escapeAttr(item.category)}</span>
+          <input class="name-input" type="text" value="${escapeAttr(item.name)}" onchange="updateField(${item.id}, 'name', this.value, false)">
+        </div>
+        <div class="item-prices">
+          <span class="old-price">原 $${item.oldPrice}</span>
+          <div class="price-editor">
+            <button class="step-btn" onclick="stepPrice(${item.id}, -5)">-5</button>
+            <input class="price-input" type="number" value="${item.newPrice}" onchange="updatePrice(${item.id}, this.value)">
+            <button class="step-btn" onclick="stepPrice(${item.id}, 5)">+5</button>
+            <button class="step-btn" onclick="stepPrice(${item.id}, 10)">+10</button>
+          </div>
+          <span class="diff-badge ${diffClass}">${diffStr}</span>
+          <input class="orig-input" type="number" title="劃線原價" placeholder="劃線價" value="${item.origPrice}" onchange="updateField(${item.id}, 'origPrice', this.value === '' ? '' : Number(this.value), false)">
+          <button class="btn-subtle btn-sm" onclick="toggleDetail(${item.id})">${isExpanded ? "收合內容" : (hasDetails ? "編輯內容/擇一" : "＋套餐介紹/擇一")}</button>
+          <button class="step-btn" style="color:var(--red);" title="刪除此品項" onclick="deleteItem(${item.id})">✕</button>
+        </div>
+      </div>
+      <div class="badges-row">
+        <button type="button" class="btn-sm ${item.edited ? "btn-edited-on" : "btn-edited-off"}" onclick="toggleEditedFlag(${item.id})">
+          ${item.edited ? `✓ 已改過・已暫存${item.editedAt ? " (" + item.editedAt + ")" : ""}` : "尚未修改（點此標記已改過）"}
+        </button>
+        <label class="checkbox-label" style="font-size:0.78rem; color:var(--taitung-blue);">
+          <input type="checkbox" ${item.isCombo ? "checked" : ""} onchange="toggleComboFlag(${item.id}, this.checked)">
+          標記為套餐/拼盤（常駐展開介紹區）
+        </label>
+        ${item.isCombo ? `<span class="badge badge-combo">套餐/拼盤</span>` : ""}
+        ${isDup ? `<span class="badge badge-dup">跨區重複</span>` : ""}
+        ${origWarn ? `<span class="badge badge-warn">新價高於或等於劃線價</span>` : ""}
+        ${!isExpanded && item.contents ? `<span style="font-size:0.78rem; color:var(--muted);">內容：${escapeAttr(item.contents.slice(0, 32))}${item.contents.length > 32 ? "..." : ""}</span>` : ""}
+        ${!isExpanded && item.choices && item.choices.length ? `<span class="badge badge-combo">${escapeAttr(formatChoicesText(item.choices))}</span>` : ""}
+      </div>
+      ${detailSection}
+    </div>`;
+  }).join("");
+}
+
+function toggleComboFlag(id, val) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.isCombo = val;
+  markItemEdited(item);
+  if (val) expandedIds.add(id);
+  saveData();
+  renderList();
+  showToast(`「${item.name}」已暫時存檔`);
+}
+
+function updateField(id, key, val, allowSync) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item[key] = val;
+  markItemEdited(item);
+  if (allowSync && document.getElementById("syncDupToggle").checked) {
+    items.forEach(other => {
+      if (other.id !== id && other.name === item.name) {
+        other[key] = val;
+        markItemEdited(other);
+      }
+    });
+  }
+  saveData();
+  renderList();
+  showToast(`「${item.name}」已暫時存檔`);
+}
+
+function updatePrice(id, val) {
+  const num = Math.max(0, Number(val) || 0);
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  item.newPrice = num;
+  markItemEdited(item);
+  let synced = 0;
+  if (document.getElementById("syncDupToggle").checked) {
+    items.forEach(other => {
+      if (other.id !== id && other.name === item.name) {
+        other.newPrice = num;
+        markItemEdited(other);
+        synced++;
+      }
+    });
+  }
+  saveData();
+  renderList();
+  if (synced > 0) showToast(`已暫存並同步其他分類的「${item.name}」為 $${num}`);
+  else showToast(`「${item.name}」$${num} 已暫時存檔`);
+}
+
+function stepPrice(id, delta) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  updatePrice(id, Math.max(0, Number(item.newPrice) + delta));
+}
+
+function syncChoicesIfNeeded(item) {
+  markItemEdited(item);
+  if (!document.getElementById("syncDupToggle").checked) return;
+  items.forEach(other => {
+    if (other.id !== item.id && other.name === item.name) {
+      other.choices = JSON.parse(JSON.stringify(item.choices));
+      markItemEdited(other);
+    }
+  });
+}
+
+function addChoiceGroup(id) {
+  const item = items.find(i => i.id === id);
+  if (!item) return;
+  if (!Array.isArray(item.choices)) item.choices = [];
+  item.choices.push({ title: "主食擇一", options: [] });
+  expandedIds.add(id);
+  syncChoicesIfNeeded(item);
+  saveData();
+  renderList();
+}
+
+function removeChoiceGroup(id, cgIdx) {
+  const item = items.find(i => i.id === id);
+  if (!item || !item.choices) return;
+  item.choices.splice(cgIdx, 1);
+  syncChoicesIfNeeded(item);
+  saveData();
+  renderList();
+}
+
+function updateChoiceTitle(id, cgIdx, val) {
+  const item = items.find(i => i.id === id);
+  if (!item || !item.choices[cgIdx]) return;
+  item.choices[cgIdx].title = val.trim() || "擇一";
+  syncChoicesIfNeeded(item);
+  saveData();
+}
+
+function addChoiceOption(id, cgIdx) {
+  const input = document.getElementById(`newOpt_${id}_${cgIdx}`);
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  const item = items.find(i => i.id === id);
+  if (!item || !item.choices[cgIdx]) return;
+  // Support pasting multiple options separated by / or 、 or ,
+  const parts = val.split(/[\/、,，]+/).map(s => s.trim()).filter(Boolean);
+  parts.forEach(p => {
+    if (!item.choices[cgIdx].options.includes(p)) {
+      item.choices[cgIdx].options.push(p);
+    }
+  });
+  syncChoicesIfNeeded(item);
+  saveData();
+  renderList();
+}
+
+function removeChoiceOption(id, cgIdx, optIdx) {
+  const item = items.find(i => i.id === id);
+  if (!item || !item.choices[cgIdx]) return;
+  item.choices[cgIdx].options.splice(optIdx, 1);
+  syncChoicesIfNeeded(item);
+  saveData();
+  renderList();
+}
+
+function applyBatch(scope) {
+  const mode = document.getElementById("batchMode").value;
+  const val = Number(document.getElementById("batchVal").value) || 0;
+  const useRound = document.getElementById("useRounding").checked;
+  const syncDup = document.getElementById("syncDupToggle").checked;
+
+  const targetCat = scope === "current" ? activeCategory : "全部";
+  const targets = items.filter(i => targetCat === "全部" || i.category === targetCat);
+  const updatedNames = {};
+
+  targets.forEach(item => {
+    let calc = mode === "pct" ? item.oldPrice * (1 + val / 100) : item.oldPrice + val;
+    item.newPrice = useRound ? customRound(calc) : Math.round(calc);
+    markItemEdited(item);
+    updatedNames[item.name] = item.newPrice;
+  });
+
+  if (syncDup && targetCat !== "全部") {
+    items.forEach(item => {
+      if (item.category !== targetCat && updatedNames[item.name] !== undefined) {
+        item.newPrice = updatedNames[item.name];
+        markItemEdited(item);
+      }
+    });
+  }
+
+  saveData();
+  renderList();
+  showToast(`已套用批次調價至「${targetCat}」（共 ${targets.length} 項）`);
+}
+
+function resetCurrentCategory() {
+  if (!confirm(`確定將「${activeCategory}」還原為原始售價嗎？`)) return;
+  items.forEach(i => {
+    if (activeCategory === "全部" || i.category === activeCategory) {
+      i.newPrice = i.oldPrice;
+      i.edited = false;
+      i.editedAt = "";
+    }
+  });
+  saveData();
+  renderList();
+  showToast(`已還原「${activeCategory}」為原售價`);
+}
+
+function resetAllData() {
+  if (!confirm("確定清除所有修改並還原成最初匯入的 228 個品項嗎？")) return;
+  safeLocalRemove(STORAGE_KEY);
+  expandedIds.clear();
+  loadData();
+  renderCategories();
+  renderList();
+  showToast("已全部重置為初始狀態");
+}
+
+function addNewItem() {
+  const cat = activeCategory === "全部" ? prompt("請輸入分類名稱：", "拼盤系列") : activeCategory;
+  if (!cat) return;
+  const name = prompt(`在「${cat}」新增品項名稱：`);
+  if (!name) return;
+  const price = Number(prompt("請輸入售價（數字）：", "200")) || 0;
+  const isCombo = confirm("這個品項是「套餐/拼盤」（需要填寫內容介紹與多品項擇一）嗎？");
+  const maxId = items.reduce((m, i) => Math.max(m, i.id), 0);
+  const newId = maxId + 1;
+  items.unshift({
+    id: newId,
+    category: cat.trim(),
+    name: name.trim(),
+    oldPrice: price,
+    newPrice: price,
+    origPrice: "",
+    isCombo: isCombo,
+    contents: "",
+    choices: isCombo ? [{ title: "主食擇一", options: [] }] : [],
+    note: "",
+    include: true,
+    edited: true,
+    editedAt: getTimeLabel()
+  });
+  expandedIds.add(newId);
+  saveData();
+  renderCategories();
+  renderList();
+  showToast(`已新增「${name}」`);
+}
+
+function deleteItem(id) {
+  const item = items.find(i => i.id === id);
+  if (!item || !confirm(`確定刪除「${item.name}」嗎？`)) return;
+  items = items.filter(i => i.id !== id);
+  saveData();
+  renderCategories();
+  renderList();
+}
+
+function exportCSV() {
+  const incItems = items.filter(i => i.include);
+  const headers = ["分類", "品項名稱", "類型", "新版售價", "原售價", "漲跌($)", "劃線原價", "套餐/餐點內容介紹", "多品項擇一選項", "給設計師備註"];
+  const rows = incItems.map(i => [
+    i.category,
+    i.name,
+    i.isCombo ? "套餐/拼盤" : "單點",
+    i.newPrice,
+    i.oldPrice,
+    Number(i.newPrice) - Number(i.oldPrice),
+    i.origPrice,
+    i.contents || "",
+    formatChoicesText(i.choices),
+    i.note || ""
+  ]);
+  const csvContent = "\uFEFF" + [headers, ...rows].map(r =>
+    r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")
+  ).join("\r\n");
+
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `小時候早午餐_新版菜單給設計師_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast(`已匯出 Excel CSV（共 ${incItems.length} 項）`);
+}
+
+function buildDesignerText() {
+  const incContents = document.getElementById("txtIncludeContents").checked;
+  const incChoices = document.getElementById("txtIncludeChoices").checked;
+  const incNote = document.getElementById("txtIncludeNote").checked;
+  const incOrig = document.getElementById("txtIncludeOrig").checked;
+  const dedup = document.getElementById("txtDedup").checked;
+  const seen = new Set();
+  const grouped = {};
+
+  items.filter(i => i.include).forEach(i => {
+    if (dedup && seen.has(i.name)) return;
+    seen.add(i.name);
+    if (!grouped[i.category]) grouped[i.category] = [];
+    grouped[i.category].push(i);
+  });
+
+  let out = "【小時候早午餐｜新版菜單定稿（交付設計師）】\n\n";
+  Object.keys(grouped).forEach(cat => {
+    out += `■ ${cat}\n`;
+    grouped[cat].forEach(i => {
+      let line = `・${i.name}  $${i.newPrice}`;
+      if (incOrig && i.origPrice !== "") line += `（原價 $${i.origPrice}）`;
+      out += line + "\n";
+      if (incContents && i.contents) out += `   內含：${i.contents}\n`;
+      const chText = formatChoicesText(i.choices);
+      if (incChoices && chText) out += `   選項：${chText}\n`;
+      if (incNote && i.note) out += `   備註：${i.note}\n`;
+    });
+    out += "\n";
+  });
+  return out;
+}
+
+function openDesignerTextModal() {
+  document.getElementById("designerModal").classList.add("open");
+  refreshDesignerText();
+}
+function refreshDesignerText() {
+  document.getElementById("designerTextarea").value = buildDesignerText();
+}
+function copyDesignerText() {
+  const ta = document.getElementById("designerTextarea");
+  ta.select();
+  navigator.clipboard.writeText(ta.value).then(() => showToast("已複製到剪貼簿，可直接貼給設計師！"));
+}
+function downloadTXT() {
+  const blob = new Blob([buildDesignerText()], { type: "text/plain;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `小時候早午餐_給設計師菜單文字稿_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function openPreviewModal() {
+  const grouped = {};
+  items.filter(i => i.include).forEach(i => {
+    if (!grouped[i.category]) grouped[i.category] = [];
+    grouped[i.category].push(i);
+  });
+  const html = Object.keys(grouped).map(cat => {
+    const rows = grouped[cat].map(i => {
+      const chText = formatChoicesText(i.choices);
+      return `<div class="preview-item">
+        <div class="preview-item-head">
+          <span>${escapeAttr(i.name)}</span>
+          <span style="color:var(--green);">$${i.newPrice}</span>
+        </div>
+        ${i.contents ? `<div class="preview-desc">內含：${escapeAttr(i.contents)}</div>` : ""}
+        ${chText ? `<div class="preview-choice">★ ${escapeAttr(chText)}</div>` : ""}
+      </div>`;
+    }).join("");
+    return `<div class="preview-cat"><h3>${escapeAttr(cat)}</h3>${rows}</div>`;
+  }).join("");
+  document.getElementById("previewBody").innerHTML = html;
+  document.getElementById("previewModal").classList.add("open");
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(items, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `小時候早午餐_菜單調價備份_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("已下載 JSON 備份檔");
+}
+
+function importJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (Array.isArray(parsed)) {
+        items = parsed;
+        saveData();
+        renderCategories();
+        renderList();
+        showToast("備份檔已成功還原！");
+      }
+    } catch (err) {
+      alert("檔案格式錯誤，無法還原。");
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = "";
+}
+
+loadData();
+renderCategories();
+renderList();
+
+// =========================================================
+// Auth & Touch ID / Face ID (WebAuthn Platform Authenticator)
+// =========================================================
+const AUTH_PASS = "iop95713";
+const SESSION_UNLOCK_KEY = "xiaoshihou_unlocked_v3";
+const WEBAUTHN_CRED_KEY = "xiaoshihou_touchid_cred_v3";
+
+function bufToBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let binary = "";
+  for (let i = 0; i < bytes.byteLength; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary);
+}
+
+function base64ToBuf(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function showLoginError(msg) {
+  const el = document.getElementById("loginError");
+  if (!msg) {
+    el.textContent = "";
+    el.classList.remove("show");
+  } else {
+    el.textContent = msg;
+    el.classList.add("show");
+  }
+}
+
+function togglePwVisibility() {
+  const inp = document.getElementById("loginPassword");
+  const btn = document.getElementById("pwToggleBtn");
+  if (inp.type === "password") {
+    inp.type = "text";
+    btn.textContent = "隱藏";
+  } else {
+    inp.type = "password";
+    btn.textContent = "顯示";
+  }
+}
+
+function unlockApp(msg) {
+  safeSessionSet(SESSION_UNLOCK_KEY, "1");
+  document.body.classList.remove("locked");
+  document.getElementById("loginOverlay").classList.add("hidden");
+  document.getElementById("loginPassword").value = "";
+  showLoginError("");
+  updateHeaderTouchIdButton();
+  if (msg) showToast(msg);
+}
+
+function lockApp() {
+  safeSessionRemove(SESSION_UNLOCK_KEY);
+  document.body.classList.add("locked");
+  document.getElementById("loginOverlay").classList.remove("hidden");
+  refreshBiometricUI();
+  setTimeout(() => {
+    const pw = document.getElementById("loginPassword");
+    if (pw) pw.focus();
+  }, 80);
+}
+
+function normalizePassword(raw) {
+  return String(raw || "")
+    .replace(/[\uFF01-\uFF5E]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+    .replace(/\u3000/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+function handlePasswordLogin() {
+  const pw = normalizePassword(document.getElementById("loginPassword").value);
+  if (pw === AUTH_PASS.toLowerCase()) {
+    unlockApp("密碼驗證成功，歡迎回來！");
+  } else {
+    showLoginError("密碼錯誤，請重新輸入。");
+    document.getElementById("loginPassword").select();
+  }
+}
+
+async function checkBiometricSupport() {
+  if (!window.isSecureContext || !window.PublicKeyCredential) {
+    return { supported: false, reason: "insecure" };
+  }
+  try {
+    const avail = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    return { supported: Boolean(avail), reason: avail ? "ok" : "no_hardware" };
+  } catch (e) {
+    return { supported: false, reason: "error" };
+  }
+}
+
+async function refreshBiometricUI() {
+  const btn = document.getElementById("touchIdBtn");
+  const btnText = document.getElementById("touchIdBtnText");
+  const hint = document.getElementById("biometricHint");
+  const hasCred = Boolean(safeLocalGet(WEBAUTHN_CRED_KEY));
+  const status = await checkBiometricSupport();
+
+  if (!status.supported) {
+    btn.disabled = true;
+    btnText.textContent = "此環境無法使用 Touch ID";
+    if (status.reason === "insecure") {
+      hint.innerHTML = "💡 <b>Touch ID / Face ID 提示：</b>蘋果 iOS 與瀏覽器安全規定，生物辨識必須在 <b>HTTPS 網址</b>（例如上傳到 GitHub Pages）才能啟用。若直接點開本機檔案，請使用密碼登入。";
+    } else {
+      hint.innerHTML = "💡 此裝置或瀏覽器未偵測到可用的 Touch ID / Face ID，請使用密碼登入。";
+    }
+    return;
+  }
+
+  btn.disabled = false;
+  if (hasCred) {
+    btnText.textContent = "使用 Touch ID / Face ID 快速登入";
+    hint.innerHTML = "✅ 這台裝置已綁定 Touch ID / Face ID，點擊上方藍色按鈕即可直接解鎖。";
+  } else {
+    btnText.textContent = "首次綁定 Touch ID / Face ID 並登入";
+    hint.innerHTML = "💡 尚未在這台裝置綁定 Touch ID：請先在上方輸入密碼，再按藍色按鈕完成一次性綁定，之後就能直接刷指紋／臉部登入。";
+  }
+}
+
+function updateHeaderTouchIdButton() {
+  const btn = document.getElementById("headerTouchIdBtn");
+  if (!btn) return;
+  const hasCred = Boolean(safeLocalGet(WEBAUTHN_CRED_KEY));
+  btn.textContent = hasCred ? "Touch ID 已綁定" : "設定 Touch ID";
+}
+
+async function registerBiometric() {
+  const status = await checkBiometricSupport();
+  if (!status.supported) {
+    alert("目前環境不支援 Touch ID / Face ID（需在 HTTPS 網址如 GitHub Pages 開啟）。");
+    return false;
+  }
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const userId = new Uint8Array(16);
+    crypto.getRandomValues(userId);
+
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: challenge,
+        rp: {
+          name: "小時候早午餐菜單工作台"
+        },
+        user: {
+          id: userId,
+          name: "xiaoshihou-admin",
+          displayName: "小時候早午餐店長"
+        },
+        pubKeyCredParams: [
+          { type: "public-key", alg: -7 },
+          { type: "public-key", alg: -257 }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          userVerification: "required"
+        },
+        timeout: 60000,
+        attestation: "none"
+      }
+    });
+
+    if (cred && cred.rawId) {
+      safeLocalSet(WEBAUTHN_CRED_KEY, bufToBase64(cred.rawId));
+      updateHeaderTouchIdButton();
+      return true;
+    }
+    return false;
+  } catch (err) {
+    console.error("WebAuthn register error:", err);
+    showLoginError("Touch ID 綁定已取消或失敗，請再試一次或使用密碼登入。");
+    return false;
+  }
+}
+
+async function verifyBiometricLogin() {
+  const savedCred = safeLocalGet(WEBAUTHN_CRED_KEY);
+  if (!savedCred) return false;
+  try {
+    const challenge = new Uint8Array(32);
+    crypto.getRandomValues(challenge);
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge: challenge,
+        allowCredentials: [{
+          id: base64ToBuf(savedCred),
+          type: "public-key",
+          transports: ["internal"]
+        }],
+        userVerification: "required",
+        timeout: 60000
+      }
+    });
+    return Boolean(assertion);
+  } catch (err) {
+    console.error("WebAuthn verify error:", err);
+    showLoginError("Touch ID 驗證未完成，請重試或改用密碼登入。");
+    return false;
+  }
+}
+
+async function handleBiometricButton() {
+  showLoginError("");
+  const hasCred = Boolean(safeLocalGet(WEBAUTHN_CRED_KEY));
+  if (hasCred) {
+    const ok = await verifyBiometricLogin();
+    if (ok) {
+      unlockApp("Touch ID 驗證成功！");
+    }
+  } else {
+    const pw = normalizePassword(document.getElementById("loginPassword").value);
+    if (pw !== AUTH_PASS.toLowerCase()) {
+      showLoginError("首次綁定 Touch ID 請先在上方輸入正確管理密碼。");
+      document.getElementById("loginPassword").focus();
+      return;
+    }
+    const ok = await registerBiometric();
+    if (ok) {
+      unlockApp("Touch ID 綁定成功！下次可直接刷指紋登入。");
+    }
+  }
+}
+
+async function toggleTouchIdBinding() {
+  const hasCred = Boolean(safeLocalGet(WEBAUTHN_CRED_KEY));
+  if (hasCred) {
+    if (confirm("確定要移除這台裝置的 Touch ID 綁定嗎？")) {
+      safeLocalRemove(WEBAUTHN_CRED_KEY);
+      updateHeaderTouchIdButton();
+      showToast("已移除此裝置的 Touch ID 綁定");
+    }
+  } else {
+    const ok = await registerBiometric();
+    if (ok) {
+      showToast("Touch ID 綁定成功！下次登入可直接刷指紋。");
+    }
+  }
+}
+
+function initAuth() {
+  updateHeaderTouchIdButton();
+  if (safeSessionGet(SESSION_UNLOCK_KEY) === "1") {
+    unlockApp("");
+  } else {
+    document.body.classList.add("locked");
+    document.getElementById("loginOverlay").classList.remove("hidden");
+    refreshBiometricUI();
+  }
+}
+
+initAuth();
+
+</script>
+</body>
+</html>
